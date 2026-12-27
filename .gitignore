@@ -6,3 +6,4 @@ submission.csv
 .venv/
 __pycache__/
 .DS_Store
+S6E12-*.csv
