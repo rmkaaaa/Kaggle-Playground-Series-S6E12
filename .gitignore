@@ -1,9 +1,11 @@
 data/
-*.parquet
-*.zip
-*.db
-submission.csv
+results/
 .venv/
 __pycache__/
+*.npz
+*.npy
+*.zip
+*.log
+submission*.csv
+catboost_info/
 .DS_Store
-S6E12-*.csv

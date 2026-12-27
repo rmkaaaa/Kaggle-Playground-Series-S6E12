@@ -11,7 +11,10 @@ def load(root=Path("data")):
     for frame in (train, test, sample):
         if not frame.index.is_unique or frame.index.hasnans:
             raise ValueError("Invalid employee IDs")
-    if not test.index.equals(sample.index) or not train.index.intersection(test.index).empty:
+    if (
+        not test.index.equals(sample.index)
+        or not train.index.intersection(test.index).empty
+    ):
         raise ValueError("Check employee ID alignment")
     y = train.pop("attrition").map({"Yes": 1, "No": 0})
     if y.isna().any() or not train.columns.equals(test.columns):

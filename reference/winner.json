@@ -1,0 +1,19 @@
+{
+  "kind": "X",
+  "trees": 1202,
+  "cap": 2000,
+  "native": "",
+  "drop_pct": 0,
+  "extra": "",
+  "params": {
+    "learning_rate": 0.07101688642546634,
+    "n_estimators": 1202,
+    "reg_alpha": 0.0029160015176436134,
+    "reg_lambda": 46.497899031644685,
+    "colsample_bytree": 0.7285367981824444,
+    "subsample": 0.9248853476174694,
+    "max_depth": 3,
+    "min_child_weight": 17.925348812562184,
+    "gamma": 0.5519380504566913
+  }
+}

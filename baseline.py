@@ -17,11 +17,16 @@ def main():
     train, valid, target, truth = train_test_split(
         x, y, test_size=0.2, stratify=y, random_state=42
     )
-    model = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(),
-                          LogisticRegression(max_iter=200))
+    model = make_pipeline(
+        SimpleImputer(strategy="median"),
+        StandardScaler(),
+        LogisticRegression(max_iter=200),
+    )
     model.fit(train, target)
     p = model.predict_proba(valid)[:, 1]
-    scores = dict(n=len(valid), auc=roc_auc_score(truth, p), log_loss=log_loss(truth, p))
+    scores = dict(
+        n=len(valid), auc=roc_auc_score(truth, p), log_loss=log_loss(truth, p)
+    )
     print(scores)
     pd.DataFrame([scores]).to_csv("scores.csv", index=False)
     model.fit(x, y)
