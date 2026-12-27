@@ -1,6 +1,6 @@
 # Predicting employee attrition
 
-The latest XGBoost submission scored **0.83746 ROC AUC** on the public [Kaggle leaderboard](https://www.kaggle.com/competitions/playground-series-s6e12/leaderboard). It improved the previous public best of 0.83692 by 0.00054. The next target is 0.83966.
+The weighted ensemble scored **0.83760 ROC AUC** on the public [Kaggle leaderboard](https://www.kaggle.com/competitions/playground-series-s6e12/leaderboard), up 0.00014 from 0.83746. It ranked 1,646th at submission time. The next target is 0.83966.
 
 ## Training
 
@@ -8,13 +8,25 @@ Use Python 3.12 and put the three [competition files](https://www.kaggle.com/com
 
 ```sh
 python -m pip install -r requirements.txt
-python main.py --compare
+python ensemble.py
 python verify.py
 ```
 
-The default run reads [the selected parameters](reference/winner.json), trains on all 699,689 rows and writes 299,867 predictions to `submission.csv`. The optional `--compare` flag also evaluates the original stratified 80/20 split with seed 42. The verification script checks input hashes, column names, ID order and probability bounds.
+The ensemble writes 299,867 predictions to `submission.csv`. Predictions for each fold are cached in `cache/`. Move this directory aside before changing inputs or model settings.
 
-## Experiments
+## Weighted ensemble
+
+The final blend uses **40% XGBoost, 40% CatBoost and 20% LightGBM**. XGBoost and CatBoost use the original 27 features. LightGBM also uses the tenths digits of work-life balance, burnout and total working years. Each model trains on five stratified folds with seed 1986.
+
+For both probabilities and percentile ranks, the search compared 231 weight combinations in increments of 0.05. For each validation fold, weights were selected using scores from the other four folds. The final weights maximize mean ROC AUC across all five folds. Test predictions are averaged across folds.
+
+The weighted probabilities achieved **0.836332 pooled out-of-fold ROC AUC**, compared with 0.836326 for equal weights and 0.836157 for XGBoost alone on the same splits. These estimates share training data and informed model selection. See the [comparison](reference/ensemble/comparison.csv) and [fold-specific weights](reference/ensemble/probability_weighted_weights.csv).
+
+## Single-model experiments
+
+Run `python main.py --compare` to reproduce the previous XGBoost submission. The script reads [the selected parameters](reference/winner.json), trains on all 699,689 rows and writes 299,867 predictions to `submission.csv`. The optional `--compare` flag also evaluates the original stratified 80/20 split with seed 42. The verification script checks input hashes, column names, ID order and probability bounds.
+
+### Holdout results
 
 | Method | Holdout ROC AUC | Holdout log loss | Public ROC AUC |
 | --- | ---: | ---: | ---: |

@@ -1,0 +1,8 @@
+{
+  "method": "probability_weighted",
+  "weights": {
+    "XGBoost": 0.4,
+    "CatBoost": 0.4,
+    "LightGBM": 0.2
+  }
+}

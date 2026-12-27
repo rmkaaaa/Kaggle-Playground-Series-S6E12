@@ -9,3 +9,4 @@ __pycache__/
 submission*.csv
 catboost_info/
 .DS_Store
+cache/
