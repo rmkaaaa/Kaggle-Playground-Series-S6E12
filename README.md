@@ -43,3 +43,9 @@ Run `python main.py --full` to repeat the feature search and validation from [th
 The search screened fractional digits, removal of low-importance features and native CatBoost categories on 60,000 rows. Shortlisted feature sets were compared on 150,000 rows. Five outer folds then used a separate internal split for early stopping with log loss and 150 rounds of patience. Each model was refitted on all training rows in its fold at the selected iteration count.
 
 [The five-fold results](reference/refit_scores.csv) compare each feature set with the original 27 predictors at matching iteration counts. X, C and L denote XGBoost, CatBoost and LightGBM. The control uses the original predictors. XGBoost retained all 27 features. Its pooled out-of-fold AUC was 0.836124, close to the earlier 0.836139. The same folds informed model selection, so small differences should be interpreted cautiously.
+
+## Neural blends
+
+The public score for 97% of the tree ensemble plus 3% MLP was **0.83759**, down 0.00001. Keep the original 0.83760 ensemble. [Five-fold comparisons](reference/neural/comparison.csv) cover MLP, TabM and RealMLP. The small improvement from choosing weights on all folds disappeared when weights were selected on the other four folds.
+
+Install with `python -m pip install -r neural_requirements.txt`, run `python neural_blend.py` and then `python candidate.py`. The latter exports the best nonzero neural candidate from the probability grid. The original run selected 38.8% XGBoost, 38.8% CatBoost, 19.4% LightGBM and 3% MLP.
