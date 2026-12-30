@@ -33,7 +33,9 @@ def arrays():
     )
 
 
-def simple(name, x, y, z, a, b, seed):
+def simple(
+    name, x, y, z, a, b, seed, width=96, drop=0.22, lr=0.004, steps=13, decay=0.02
+):
     torch.manual_seed(seed)
     scale = StandardScaler().fit(x[0][a])
     enc = OneHotEncoder(
@@ -52,15 +54,15 @@ def simple(name, x, y, z, a, b, seed):
     d = features.shape[1]
     if name == "MLP":
         net = nn.Sequential(
-            nn.Linear(d, 96),
+            nn.Linear(d, width),
             nn.SiLU(),
-            nn.Dropout(0.22),
-            nn.Linear(96, 48),
+            nn.Dropout(drop),
+            nn.Linear(width, width // 2),
             nn.SiLU(),
             nn.Dropout(0.12),
-            nn.Linear(48, 1),
+            nn.Linear(width // 2, 1),
         )
-        epochs = 13
+        epochs = steps
     else:
         from tabm import TabM
 
@@ -74,7 +76,7 @@ def simple(name, x, y, z, a, b, seed):
             dropout=0.15,
         )
         epochs = 12
-    optimizer = torch.optim.AdamW(net.parameters(), lr=0.004, weight_decay=0.02)
+    optimizer = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=decay)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
         optimizer, epochs, eta_min=0.00025
     )
