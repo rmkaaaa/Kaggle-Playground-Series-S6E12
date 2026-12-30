@@ -49,3 +49,7 @@ The search screened fractional digits, removal of low-importance features and na
 The public score for 97% of the tree ensemble plus 3% MLP was **0.83759**, down 0.00001. Keep the original 0.83760 ensemble. [Five-fold comparisons](reference/neural/comparison.csv) cover MLP, TabM and RealMLP. The small improvement from choosing weights on all folds disappeared when weights were selected on the other four folds.
 
 Install with `python -m pip install -r neural_requirements.txt`, run `python neural_blend.py` and then `python candidate.py`. The latter exports the best nonzero neural candidate from the probability grid. The original run selected 38.8% XGBoost, 38.8% CatBoost, 19.4% LightGBM and 3% MLP.
+
+### MLP tuning
+
+Run `python tune_mlp.py` after training the neural models. [Six configurations](reference/neural/tuning.csv) were compared on fold 0 by the change in AUC at 3% MLP weight. The best alternative used 64 and 32 hidden units, 10% first-layer dropout, a 0.003 learning rate, 0.01 weight decay and 16 epochs. On folds 1–4 it added only about 0.000002 mean AUC over the trees. At 10% weight it hurt performance. No new submission.
