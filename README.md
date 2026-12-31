@@ -63,3 +63,9 @@ Run `python models.py`, `python staircase.py` and `python export_steps.py` in or
 With C = 0.2, the blend of 30% XGBoost, 30% CatBoost, 15% LightGBM and 25% logistic regression improved ROC AUC on all five folds. Pooled out-of-fold AUC increased from 0.836338 to 0.836471. Selection and evaluation used the same folds. This is a local estimate.
 
 A [second pass](reference/refined.csv) uses diagonally scaled L-BFGS with the same L2 penalty and C = 0.2. All five fits reached the increased limit of 360 iterations. The export uses this version at 25% weight. Its pooled AUC was 0.836474, only 0.000004 above the first pass. Treat the two versions as one candidate for submission.
+
+## Logistic stacking
+
+Inspired by the [five-fold stack](https://www.kaggle.com/competitions/playground-series-s6e12/discussion/773780) and [OOF comparison](https://www.kaggle.com/competitions/playground-series-s6e12/discussion/774749), run `python stack.py` after `neural_blend.py` and `staircase.py`. This uses only locally trained models. For each fold, fit a scaler and logistic regression on the log odds of predictions from the other four folds. This cross-fits the second level only. Base training sets overlap, and the six candidates use the same folds for selection and evaluation.
+
+[Seven models](reference/stack_scores.csv) with C = 0.5 reached 0.836577 pooled OOF ROC AUC, improving over the staircase blend on all five folds. The four-model stack peaked at 0.836477. The selected stack is refitted on all OOF rows and its test probabilities are averaged over the five sets of base models in `submission_stack.csv`. No leaderboard score is inferred from these estimates.
