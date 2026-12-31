@@ -53,3 +53,13 @@ Install with `python -m pip install -r neural_requirements.txt`, run `python neu
 ### MLP tuning
 
 Run `python tune_mlp.py` after training the neural models. [Six configurations](reference/neural/tuning.csv) were compared on fold 0 by the change in AUC at 3% MLP weight. The best alternative used 64 and 32 hidden units, 10% first-layer dropout, a 0.003 learning rate, 0.01 weight decay and 16 epochs. On folds 1–4 it added only about 0.000002 mean AUC over the trees. At 10% weight it hurt performance. No new submission.
+
+## Staircase logistic regression
+
+The [integer-bin discussion](https://www.kaggle.com/competitions/playground-series-s6e12/discussion/772961) and [five-fold experiments](https://www.kaggle.com/competitions/playground-series-s6e12/discussion/773780) motivated a separate linear model. In the training data, the attrition rate rose from 23.7% at burnout 4.9 to 33.3% at 5.0. The model combines standardized numbers with one-hot categories, integer bins, tenths digits and salary buckets. Each encoder is fitted on its training fold. No external records or public predictions were used.
+
+Run `python models.py`, `python staircase.py` and `python export_steps.py` in order. The last command writes `submission_staircase.csv`. The [fold results](reference/steps.csv) compare C values of 0.02 and 0.2 and logistic weights of 10%, 25% and 50%. All initial fits reached the 160-iteration limit before convergence. These scores describe the capped models.
+
+With C = 0.2, the blend of 30% XGBoost, 30% CatBoost, 15% LightGBM and 25% logistic regression improved ROC AUC on all five folds. Pooled out-of-fold AUC increased from 0.836338 to 0.836471. Selection and evaluation used the same folds. This is a local estimate.
+
+A [second pass](reference/refined.csv) uses diagonally scaled L-BFGS with the same L2 penalty and C = 0.2. All five fits reached the increased limit of 360 iterations. The export uses this version at 25% weight. Its pooled AUC was 0.836474, only 0.000004 above the first pass. Treat the two versions as one candidate for submission.
