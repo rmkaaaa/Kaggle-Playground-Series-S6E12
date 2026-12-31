@@ -1,8 +1,21 @@
 # Predicting employee attrition
 
-The best confirmed [public ROC AUC](https://www.kaggle.com/competitions/playground-series-s6e12/leaderboard) is **0.83886** on submission 9, up 0.00055 from 0.83831. The public leaderboard showed **902 of 3,486** at submission time.
+The best confirmed [public ROC AUC](https://www.kaggle.com/competitions/playground-series-s6e12/leaderboard) is **0.83886** for both Fusion (submission 9) and Consensus (submission 10). The public leaderboard showed **892nd** after the last submission. This is a snapshot taken before private scoring.
 
-## Combining out-of-fold predictions
+## Final submission · Consensus
+
+Consensus uses six local models, salary and pairwise features, and seven public out-of-fold predictions. It adjusts the mean public logit with one regularized Newton step. The adjustment accounts for disagreement between models and how it varies with salary.
+
+| Submission | Mean second-level CV ROC AUC | Public ROC AUC |
+| --- | ---: | ---: |
+| 9 · Fusion | 0.837688 | 0.83886 |
+| 10 · Consensus | 0.837703 | 0.83886 |
+
+The small [validation gain](reference/consensus.csv) did not change the displayed public score. Both evaluations reuse the same training rows across three five-fold splits.
+
+Follow the Fusion setup below. Once the cache is ready, run `python consensus_income.py` from the repository root. It writes `submission_consensus.csv` and checks the 299,867 IDs, column names and probability range.
+
+## Fusion · combining out-of-fold predictions
 
 The stack combines seven public predictions with 29 local signals. It aligns the public scores by rank, then fits a regularized logistic regression on standardized features. The test prediction averages five sets of local fold predictions after applying the stack.
 
