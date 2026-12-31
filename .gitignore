@@ -10,3 +10,9 @@ submission*.csv
 catboost_info/
 .DS_Store
 cache/
+control.csv
+archive-*/
+base_oof.csv
+base_test.csv
+*_oof.csv
+*_test.csv

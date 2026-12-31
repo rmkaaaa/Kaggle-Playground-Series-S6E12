@@ -1,6 +1,6 @@
 # Predicting employee attrition
 
-The weighted ensemble scored **0.83760 ROC AUC** on the public [Kaggle leaderboard](https://www.kaggle.com/competitions/playground-series-s6e12/leaderboard), up 0.00014 from 0.83746. It ranked 1,646th at submission time. The next target is 0.83966.
+The best confirmed [public ROC AUC](https://www.kaggle.com/competitions/playground-series-s6e12/leaderboard) is **0.83831**. Separate models for repeated salaries and two-way interactions improved the previous score of 0.83782 by 0.00049. The earlier three-tree ensemble scored 0.83760.
 
 ## Training
 
@@ -69,3 +69,9 @@ A [second pass](reference/refined.csv) uses diagonally scaled L-BFGS with the sa
 Inspired by the [five-fold stack](https://www.kaggle.com/competitions/playground-series-s6e12/discussion/773780) and [OOF comparison](https://www.kaggle.com/competitions/playground-series-s6e12/discussion/774749), run `python stack.py` after `neural_blend.py` and `staircase.py`. This uses only locally trained models. For each fold, fit a scaler and logistic regression on the log odds of predictions from the other four folds. This cross-fits the second level only. Base training sets overlap, and the six candidates use the same folds for selection and evaluation.
 
 [Seven models](reference/stack_scores.csv) with C = 0.5 reached 0.836577 pooled OOF ROC AUC, improving over the staircase blend on all five folds. The four-model stack peaked at 0.836477. The selected stack is refitted on all OOF rows and its test probabilities are averaged over the five sets of base models in `submission_stack.csv`. No leaderboard score is inferred from these estimates.
+
+## Income and interaction experiments
+
+The stack with cross-fitted value encodings reached 0.836629 pooled OOF ROC AUC and 0.83782 public. The next stack added an engineered RealMLP, three versions of the exact-income correction and two pairwise residual features. It reached 0.836999 OOF and **0.83831 public**. The subsequent bounded adjustment limits the effect of extreme group residuals and scales them by the amount of evidence for each salary. It reached 0.837060 OOF, with gains on all five folds. There is no public score for this adjustment alone.
+
+After installing `neural_requirements.txt`, place the competition CSVs in `data/` and run `bash income.sh`. The script rebuilds the local models and writes `control.csv` and `submission_adjusted.csv`. Start with a clean cache if data or settings change. The reference tables include [ablation results](reference/income/choices.csv) and [regularization checks](reference/income/regularization.csv). Fold columns report improvements over the income stack. Model selection used the same folds. These estimates are not a fully nested evaluation.
