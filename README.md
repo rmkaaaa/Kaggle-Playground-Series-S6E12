@@ -1,6 +1,24 @@
 # Predicting employee attrition
 
-The best confirmed [public ROC AUC](https://www.kaggle.com/competitions/playground-series-s6e12/leaderboard) is **0.83831**. Separate models for repeated salaries and two-way interactions improved the previous score of 0.83782 by 0.00049. The earlier three-tree ensemble scored 0.83760.
+The best confirmed [public ROC AUC](https://www.kaggle.com/competitions/playground-series-s6e12/leaderboard) is **0.83886** on submission 9, up 0.00055 from 0.83831. The public leaderboard showed **902 of 3,486** at submission time.
+
+## Combining out-of-fold predictions
+
+The stack combines seven public predictions with 29 local signals. It aligns the public scores by rank, then fits a regularized logistic regression on standardized features. The test prediction averages five sets of local fold predictions after applying the stack.
+
+Download [S6E12 OOF Judge by Takehiro Yasuda](https://www.kaggle.com/datasets/next2060/s6e12-oof-judge), including [yekenot’s RealMLP](https://www.kaggle.com/code/yekenot/ps-s6-e12-realmlp-pytabkit). Keep the archive intact as `data/archive-8.zip`. See the archive for credits and Apache 2.0 terms. Place the three competition CSVs in `data/` and run with Python 3.12.
+
+```sh
+python -m pip install -r neural_requirements.txt
+bash income.sh
+bash fusion.sh
+```
+
+The output is `submission_fusion.csv`. Run `bash compare_fusion.sh` to repeat the comparisons. Across three five-fold splits the stack averaged 0.837688 ROC AUC. It beat the local baseline on 15 of 15 folds and the seven public signals alone on 14 of 15 [paired comparisons](reference/fusion/paired.csv). These splits reuse first-level predictions and training rows. They assess the second level only and are not independent trials.
+
+## Earlier results
+
+Separate models for repeated salaries and two-way interactions improved the previous score of 0.83782 by 0.00049. The earlier three-tree ensemble scored 0.83760.
 
 ## Training
 

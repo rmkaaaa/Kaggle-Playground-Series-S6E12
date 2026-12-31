@@ -1,0 +1,8 @@
+source,model,auc
+base,glmboost,0.8367083281048387
+base,realmlp,0.836812714615709
+base,gpt2,0.8362969890641686
+base,gentf_random,0.8368275610224643
+base,gentf_fixed_bag4,0.8373496506604422
+gpt2_own,gpt2_llr,0.8369130951938444
+yekenot_realmlp,attrition,0.8368296045620187
